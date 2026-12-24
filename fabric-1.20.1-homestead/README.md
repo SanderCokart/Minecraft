@@ -4,9 +4,11 @@ This profile prepares a dedicated server for the Homestead cozy modpack. It uses
 the itzg Minecraft Server image's Modrinth installer to download the exact
 Homestead 2.0.2 release (Modrinth version ID `6C8Kc0Ea`) when the container is
 started. The modpack files are not vendored into this repository. Athena
-3.1.2 is included separately under `mods/` and copied into the image because
-the server-side Modrinth pack filter omits this client-marked mod, while
-Chipped 3.0.7 declares Athena as a required Fabric dependency.
+3.1.2 is tracked under `mods/`; the Dockerfile fetches that exact Modrinth
+artifact with a SHA-256 check because Dokploy's current build context omits
+the profile's `mods/` directory. It is included because the server-side pack
+filter omits this client-marked mod, while Chipped 3.0.7 declares Athena as a
+required Fabric dependency.
 
 ## What's included
 
