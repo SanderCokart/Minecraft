@@ -1,6 +1,9 @@
-# Minecraft NeoForge Server
+# Sanders Mod Pack — NeoForge 26.1.2
 
-A Docker-based Minecraft server using the official [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) image with NeoForge mod loader and pre-installed mods.
+This is Sanders' custom Minecraft mod pack, configured for Minecraft 26.1.2
+with NeoForge 26.1.2.130. It uses the official
+[itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) image
+and includes the selected server-compatible mods listed in [MODS.md](MODS.md).
 
 ## Features
 
@@ -15,14 +18,14 @@ A Docker-based Minecraft server using the official [itzg/minecraft-server](https
 ### Build the Image
 
 ```bash
-docker build --pull -t minecraft-neoforge-server .
+docker build --pull -t sanders-modpack-server .
 ```
 
 ### Run the Server
 
 ```bash
 docker run -d \
-  --name minecraft-server \
+  --name sanders-modpack \
   -p 25565:25565 \
   -e EULA=TRUE \
   -e TYPE=NEOFORGE \
@@ -31,7 +34,7 @@ docker run -d \
   -e REMOVE_OLD_MODS=TRUE \
   -v minecraft-data:/data \
   -v ./mods:/mods:ro \
-  minecraft-neoforge-server
+  sanders-modpack-server
 ```
 
 ## Environment Variables
@@ -69,7 +72,7 @@ The server mods are listed with their previous and selected releases in [MODS.md
 ## File Structure
 
 ```
-minecraft/
+sanders-modpack/
 ├── Dockerfile              # Docker image definition
 ├── docker-compose.yml      # Server image, versions, volumes, and ports
 ├── mods/                   # Server-compatible NeoForge mod JARs

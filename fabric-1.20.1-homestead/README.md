@@ -12,7 +12,7 @@ started. The modpack files are not vendored into this repository.
   installed from Modrinth at startup
 - A separate `homestead-data` Docker volume for the server world and data
 - Host port `25566` mapped to container port `25565`, so it can coexist with
-  the NeoForge profile's usual port
+  the Sanders mod pack profile's usual port
 
 This is a starting point for adding and testing quality-of-life mods later.
 Additions should be checked for compatibility with the pinned Minecraft,
