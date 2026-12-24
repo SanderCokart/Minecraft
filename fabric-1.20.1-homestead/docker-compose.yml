@@ -13,8 +13,9 @@ services:
       MODRINTH_MODPACK: "homestead"
       MODRINTH_VERSION: "6C8Kc0Ea"
       MODRINTH_LOADER: "fabric"
-      MEMORY: "8G"
+      MEMORY: "2G"
     volumes:
+      - ./mods:/mods:ro
       - homestead-data:/data
     healthcheck:
       test: mc-health

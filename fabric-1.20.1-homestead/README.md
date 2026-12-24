@@ -3,13 +3,18 @@
 This profile prepares a dedicated server for the Homestead cozy modpack. It uses
 the itzg Minecraft Server image's Modrinth installer to download the exact
 Homestead 2.0.2 release (Modrinth version ID `6C8Kc0Ea`) when the container is
-started. The modpack files are not vendored into this repository.
+started. The modpack files are not vendored into this repository. Athena
+3.1.2 is included separately under `mods/` and copied into the image because
+the server-side Modrinth pack filter omits this client-marked mod, while
+Chipped 3.0.7 declares Athena as a required Fabric dependency.
 
 ## What's included
 
 - Minecraft 1.20.1 with the Fabric loader selected by the Homestead pack
 - The official Homestead 2.0.2 server-compatible pack files and configuration,
   installed from Modrinth at startup
+- Athena 3.1.2 for Fabric 1.20.1, copied from `mods/` into the server's
+  `/mods` attach point to satisfy Chipped's dependency
 - A separate `homestead-data` Docker volume for the server world and data
 - Host port `25566` mapped to container port `25565`, so it can coexist with
   the Sanders mod pack profile's usual port
@@ -21,9 +26,10 @@ Fabric, and Homestead versions.
 ## Before starting
 
 The Homestead server-pack documentation recommends at least 8–12 GB of RAM.
-This profile sets the Java heap target to 8 GB; check available VPS memory and
-other workloads before starting it. No container has been started or deployed
-as part of preparing this profile.
+This constrained profile sets the Java heap target to 2 GB. Dokploy is
+configured with a 2 GiB reservation and a 3 GiB limit (`3221225472` bytes);
+expect less headroom than the pack's recommendation and monitor memory during
+startup and play.
 
 The server installer requires accepting the Minecraft EULA; `EULA=TRUE` is
 configured in Compose. Review the [Minecraft EULA](https://www.minecraft.net/en-us/eula)
@@ -36,8 +42,10 @@ docker compose config -q
 docker compose up -d
 ```
 
-Connect using the host's address and port `25566`. Persistent data is stored in
-the profile's `homestead-data` named volume.
+Compose mounts `mods/` into the image's `/mods` attach point. Connect using
+the host's address and port `25566`. Persistent data is stored in the profile's
+`homestead-data` named volume. Dokploy builds this folder's Dockerfile and uses
+the same 2 GiB heap, 2 GiB reservation, and 3 GiB memory limit.
 
 ## Sources
 
