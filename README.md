@@ -4,8 +4,8 @@ A Docker-based Minecraft server using the official [itzg/minecraft-server](https
 
 ## Features
 
-- **NeoForge Mod Loader**: Latest NeoForge for Minecraft compatibility
-- **Pre-installed Mods**: 17 carefully selected mods for enhanced gameplay
+- **NeoForge Mod Loader**: Minecraft 26.1.2 with NeoForge 26.1.2.130
+- **Pre-installed Mods**: 15 server-compatible mods; see [MODS.md](MODS.md) for the version index
 - **Docker-based**: Easy deployment and management
 - **Environment Variable Configuration**: Full configuration through environment variables
 - **Persistent Storage**: World data and configurations preserved in volumes
@@ -15,7 +15,7 @@ A Docker-based Minecraft server using the official [itzg/minecraft-server](https
 ### Build the Image
 
 ```bash
-docker build -t minecraft-neoforge-server .
+docker build --pull -t minecraft-neoforge-server .
 ```
 
 ### Run the Server
@@ -26,8 +26,11 @@ docker run -d \
   -p 25565:25565 \
   -e EULA=TRUE \
   -e TYPE=NEOFORGE \
-  -e VERSION=1.21.11 \
+  -e VERSION=26.1.2 \
+  -e NEOFORGE_VERSION=26.1.2.130 \
+  -e REMOVE_OLD_MODS=TRUE \
   -v minecraft-data:/data \
+  -v ./mods:/mods:ro \
   minecraft-neoforge-server
 ```
 
@@ -41,7 +44,8 @@ Configure the server using environment variables. All variables from the [itzg/m
 |----------|-------|-------------|
 | `EULA` | `TRUE` | **Required**: Accept Minecraft EULA |
 | `TYPE` | `NEOFORGE` | Server type (automatically configured for NeoForge) |
-| `VERSION` | `1.21.11` | Minecraft version (matches installed mods) |
+| `VERSION` | `26.1.2` | Minecraft version (matches installed mods) |
+| `NEOFORGE_VERSION` | `26.1.2.130` | NeoForge release for Minecraft 26.1.2 |
 
 ### Common Configuration
 
@@ -60,46 +64,17 @@ Configure the server using environment variables. All variables from the [itzg/m
 
 ## Pre-installed Mods
 
-This server comes with the following NeoForge mods pre-installed:
-
-### Quality of Life
-- **FallingTree** - Auto-break entire trees
-- **Jade** - WAILA (What Am I Looking At) mod
-- **Just Enough Items (JEI)** - Item and recipe viewer
-- **Inventory Essentials** - Enhanced inventory management
-- **MouseTweaks** - Enhanced item moving/dragging
-- **ToolSwap** - Auto-switch to appropriate tools
-- **Stack Refill** - Auto-refill item stacks
-
-### Storage & Automation
-- **Sophisticated Core** - Advanced storage framework
-- **Sophisticated Storage** - Advanced storage solutions
-- **Wooden Hopper** - Wooden hopper blocks
-
-### Utilities
-- **Mod Menu** - In-game mod configuration menu
-- **Spark** - Performance profiling and monitoring
-- **TrashSlot** - Quick item disposal slot
-
-### Farming & Animals
-- **Animal Feeding Trough** - Automated animal feeding system
-
-### Libraries
-- **Architectury** - Cross-platform mod framework
-- **Balm** - Library mod for other mods
-- **Collective** - Shared library for mods
+The server mods are listed with their previous and selected releases in [MODS.md](MODS.md). Client-only Mouse Tweaks and ToolSwap are kept in `client-mods/` and are not mounted into the server. The old Mod Menu NeoForge Edition only supports Minecraft 1.21.11, so it is not included for this server version.
 
 ## File Structure
 
 ```
 minecraft/
 ├── Dockerfile              # Docker image definition
-├── server.properties      # Default server configuration
-├── mods/                  # Pre-installed NeoForge mods
-│   ├── FallingTree-*.jar
-│   ├── Jade-*.jar
-│   ├── jei-*.jar
-│   └── ... (16 more mods)
+├── docker-compose.yml      # Server image, versions, volumes, and ports
+├── mods/                   # Server-compatible NeoForge mod JARs
+├── client-mods/            # Optional client-only mods
+├── MODS.md                 # Mod compatibility and release index
 ├── .dockerignore         # Docker build exclusions
 └── README.md             # This file
 ```
@@ -108,14 +83,11 @@ minecraft/
 
 ### Dockerfile
 
-The Dockerfile is based on `itzg/minecraft-server` and copies all mods into the container:
+The Dockerfile extends the latest `itzg/minecraft-server` image and copies server mods to the image's mod sync directory:
 
 ```dockerfile
-FROM itzg/minecraft-server
-
-# Copy mods directory
-COPY mods/ /data/mods/
-
+FROM itzg/minecraft-server:latest
+COPY mods/ /mods/
 EXPOSE 25565
 ```
 
@@ -136,29 +108,7 @@ Mount persistent volumes for data persistence:
 
 ### Docker Compose
 
-```yaml
-version: '3.8'
-services:
-  minecraft:
-    build: .
-    ports:
-      - "25565:25565"
-    environment:
-      EULA: TRUE
-      TYPE: NEOFORGE
-      VERSION: 1.21.11
-      MOTD: "My NeoForge Server"
-      DIFFICULTY: normal
-      MAX_PLAYERS: 10
-      MEMORY: 4G
-      MAX_MEMORY: 4G
-    volumes:
-      - minecraft-data:/data
-    restart: unless-stopped
-
-volumes:
-  minecraft-data:
-```
+The checked-in `docker-compose.yml` uses `itzg/minecraft-server:latest`, pins Minecraft/NeoForge to versions compatible with the indexed mods, and mounts `mods/` read-only. `REMOVE_OLD_MODS` clears stale JARs from persistent `/data/mods` before syncing the checked-in set. A local `.env` is optional and is not committed; keep any secrets out of Git.
 
 ### Dokploy/Kubernetes
 
@@ -167,7 +117,8 @@ Set environment variables in your deployment platform:
 ```bash
 EULA=TRUE
 TYPE=NEOFORGE
-VERSION=1.21.11
+VERSION=26.1.2
+NEOFORGE_VERSION=26.1.2.130
 MOTD=Welcome to My Server!
 DIFFICULTY=normal
 MAX_PLAYERS=20
@@ -179,14 +130,7 @@ RCON_PASSWORD=secure_password
 
 ## Updating
 
-To update the server:
-
-1. Pull latest base image changes
-2. Update mods if needed
-3. Rebuild the Docker image
-4. Restart your container
-
-The `itzg/minecraft-server` image automatically handles NeoForge and Minecraft updates based on your `VERSION` setting.
+The image tag is `latest`; the NeoForge/Minecraft and mod versions are pinned for compatibility. Back up the world before changing Minecraft versions: world-format upgrades may not be reversible. The container has not been deployed or restarted as part of this repository update.
 
 ## Mod Management
 
@@ -196,22 +140,22 @@ To add additional mods:
 
 1. Download mod JAR files
 2. Place them in the `mods/` directory
-3. Rebuild the Docker image
+3. Keep the mod compatible with Minecraft 26.1.2 and NeoForge
 
 ### Updating Mods
 
 1. Download updated mod versions
 2. Replace files in `mods/` directory
-3. Rebuild and redeploy
+3. Update [MODS.md](MODS.md) and redeploy when you choose to do so
 
 ### Removing Mods
 
 1. Delete mod files from `mods/` directory
-2. Rebuild the Docker image
+2. Update [MODS.md](MODS.md) and redeploy when you choose to do so
 
 ## Server Configuration
 
-The `server.properties` file contains default Minecraft server settings. These can be overridden using environment variables. Common configurations:
+The server stores `server.properties` in `/data`. Settings supported by the image can be overridden using environment variables. Common configurations:
 
 ### Performance Tuning
 

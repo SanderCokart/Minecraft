@@ -1,5 +1,5 @@
-FROM itzg/minecraft-server
+FROM itzg/minecraft-server:latest
 
-COPY . .
+COPY mods/ /mods/
 
 EXPOSE 25565

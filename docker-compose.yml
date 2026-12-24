@@ -7,13 +7,18 @@ services:
     ports:
       - "25565:25565"
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       EULA: "TRUE"
+      TYPE: "NEOFORGE"
+      VERSION: "26.1.2"
+      NEOFORGE_VERSION: "26.1.2.130"
+      REMOVE_OLD_MODS: "true"
     volumes:
       # attach the relative directory 'data' to the container's /data path
       - /var/lib/minecraft/data:/data
-      - ./mods:/mods
+      - ./mods:/mods:ro
       - /var/lib/minecraft/world:/world
     healthcheck:
       test: mc-health
