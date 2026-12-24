@@ -13,6 +13,10 @@ services:
       MODRINTH_MODPACK: "homestead"
       MODRINTH_VERSION: "6C8Kc0Ea"
       MODRINTH_LOADER: "fabric"
+      MODRINTH_EXCLUDE_FILES: |
+        fallingtrees-fabric-mc1.20-0.13.2-SNAPSHOT.jar
+        pandalib-fabric-mc1.20-0.5.2-SNAPSHOT.jar
+      MODRINTH_FORCE_SYNCHRONIZE: "true"
       MEMORY: "2G"
     volumes:
       - ./mods:/mods:ro
