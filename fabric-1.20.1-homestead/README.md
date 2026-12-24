@@ -56,7 +56,10 @@ the host's address and port `25566`. Persistent data is stored in the profile's
 the same 2 GiB heap, 2 GiB reservation, and 3 GiB memory limit.
 `MODRINTH_EXCLUDE_FILES` removes the two superseded pack jars before the
 replacement jars are synchronized from `/mods`; forced synchronization is
-enabled so the exclusion is applied to an existing data volume as well.
+enabled so the exclusion is applied to an existing data volume as well. The
+exclusion settings are in both the Dockerfile and Compose because Dokploy
+deploys this profile as a Dockerfile application and does not read Compose's
+environment block.
 
 ## Sources
 

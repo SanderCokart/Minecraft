@@ -1,5 +1,10 @@
 FROM itzg/minecraft-server:latest
 
+# Dokploy deploys this profile as a Dockerfile application, so keep the pack
+# exclusions in the image environment as well as in docker-compose.yml.
+ENV MODRINTH_EXCLUDE_FILES="fallingtrees-fabric-mc1.20-0.13.2-SNAPSHOT.jar,pandalib-fabric-mc1.20-0.5.2-SNAPSHOT.jar" \
+    MODRINTH_FORCE_SYNCHRONIZE=true
+
 # Athena is client-marked in Modrinth metadata, so the modpack server installer
 # omits it even though Chipped declares it as a required Fabric dependency.
 # Fetch the pinned artifact directly: Dokploy's current build context does not
